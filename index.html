@@ -10,30 +10,109 @@
       gtag('config', 'UA-129123113-1');
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("theme");
+          document.documentElement.setAttribute("data-theme", saved === "light" || saved === "dark" ? saved : "auto");
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "auto");
+        }
+      })();
+    </script>
     <style>
+      :root, [data-theme="light"] {
+        --bg: #f7f6ee;
+        --text: #111111;
+        --link: #525caf;
+        --toggle-border: #999999;
+        color-scheme: light;
+      }
+      [data-theme="dark"] {
+        --bg: #16161a;
+        --text: #ece9e2;
+        --link: #9aa0e8;
+        --toggle-border: #777777;
+        color-scheme: dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        [data-theme="auto"] {
+          --bg: #16161a;
+          --text: #ece9e2;
+          --link: #9aa0e8;
+          --toggle-border: #777777;
+          color-scheme: dark;
+        }
+      }
       body {
-        background-color: #f7f6ee;
+        background-color: var(--bg);
+        color: var(--text);
         font-family: "Helvetica", "Arial", sans-serif;
         max-width: 70ch;
         padding: 2ch;
         margin: auto;
       }
       a {
-        color: #525caf;
+        color: var(--link);
         text-decoration: none;
       }
       a:hover {
         text-decoration: underline;
       }
+      .theme-toggle {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.25rem;
+        font-size: 0.85rem;
+        margin-bottom: 1rem;
+      }
+      .theme-toggle button {
+        background: transparent;
+        color: var(--text);
+        border: 1px solid var(--toggle-border);
+        border-radius: 999px;
+        padding: 0.2rem 0.6rem;
+        font: inherit;
+        cursor: pointer;
+      }
+      .theme-toggle button[aria-pressed="true"] {
+        background: var(--text);
+        color: var(--bg);
+      }
     </style>
     <title>Alexander Lin</title>
   </head>
   <body>
+    <div class="theme-toggle" role="group" aria-label="Theme">
+      <button type="button" data-theme-choice="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+    </div>
     <h1>Alexander Lin</h1>
     <p>I'm a software engineer living in New York City working on agent SDKs.</p>
     <a href="https://alexanderlin.bearblog.dev/">Blog</a><br>
     <a href="https://github.com/alexanderclin">GitHub</a><br>
     <a href="https://x.com/Alexanderclin">X</a><br>
     <a href="https://letterbird.co/alexanderlin">Contact</a><br>
+    <script>
+      (function () {
+        var buttons = document.querySelectorAll("[data-theme-choice]");
+        function apply(choice) {
+          document.documentElement.setAttribute("data-theme", choice);
+          try { localStorage.setItem("theme", choice); } catch (e) {}
+          buttons.forEach(function (b) {
+            b.setAttribute("aria-pressed", b.getAttribute("data-theme-choice") === choice ? "true" : "false");
+          });
+        }
+        var saved = "auto";
+        try { saved = localStorage.getItem("theme") || "auto"; } catch (e) {}
+        if (saved !== "light" && saved !== "dark") saved = "auto";
+        apply(saved);
+        buttons.forEach(function (b) {
+          b.addEventListener("click", function () { apply(b.getAttribute("data-theme-choice")); });
+        });
+      })();
+    </script>
   </body>
 </html>
